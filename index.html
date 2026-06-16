@@ -1,0 +1,295 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0D0D0D;--surface:#161616;--surface2:#1E1E1E;--surface3:#252525;
+  --accent:#C8F04A;--accent2:#A8D938;--text:#F5F5F0;--muted:#888;--muted2:#555;
+  --r:20px;--r2:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.app{max-width:390px;margin:0 auto;padding:0 0 2rem;}
+
+.header{padding:2rem 1.25rem 1rem;position:relative;}
+.header-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:.5rem;}
+.header-title{font-family:'Playfair Display',serif;font-size:32px;line-height:1.15;color:var(--text);}
+.header-title span{color:var(--accent);}
+.header-sub{font-size:13px;color:var(--muted);margin-top:.6rem;line-height:1.6;}
+
+.prog-wrap{padding:0 1.25rem;margin-bottom:1.5rem;}
+.prog-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.prog-label{font-size:11px;color:var(--muted);margin-top:.4rem;letter-spacing:.04em;}
+
+.step{display:none;padding:0 1.25rem;animation:fadeUp .3s ease;}
+.step.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.q-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem;}
+.q-text{font-family:'Playfair Display',serif;font-size:22px;line-height:1.3;color:var(--text);margin-bottom:1.25rem;}
+
+.name-input{width:100%;background:var(--surface2);border:1px solid var(--surface3);border-radius:var(--r2);padding:1rem 1.1rem;font-size:18px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border .2s;}
+.name-input::placeholder{color:var(--muted2);}
+.name-input:focus{border-color:var(--accent);}
+
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--surface3);border-radius:var(--r2);cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.opt::before{content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity .2s;}
+.opt:active::before{opacity:.06;}
+.opt.sel{border-color:var(--accent);background:rgba(200,240,74,.07);}
+.opt-icon{width:40px;height:40px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--muted);flex-shrink:0;transition:all .2s;position:relative;z-index:1;}
+.opt.sel .opt-icon{background:rgba(200,240,74,.15);color:var(--accent);}
+.opt-text{position:relative;z-index:1;}
+.opt-label{font-size:14px;font-weight:500;color:var(--text);transition:color .2s;}
+.opt.sel .opt-label{color:var(--accent);}
+.opt-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.opt-check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--surface3);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;transition:all .2s;}
+.opt.sel .opt-check{border-color:var(--accent);background:var(--accent);}
+.opt-check i{font-size:12px;color:var(--bg);opacity:0;transition:opacity .15s;}
+.opt.sel .opt-check i{opacity:1;}
+
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.opt-sm{flex-direction:column;align-items:flex-start;padding:14px;gap:8px;}
+.opt-sm .opt-icon{width:36px;height:36px;font-size:17px;}
+.opt-sm .opt-check{position:absolute;top:10px;right:10px;}
+
+.nav{display:flex;gap:10px;margin-top:1.5rem;}
+.btn-back{width:48px;height:52px;border-radius:var(--r2);background:var(--surface);border:1px solid var(--surface3);color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.btn-back:active{background:var(--surface2);}
+.btn-next{flex:1;height:52px;border-radius:var(--r2);background:var(--accent);border:none;color:var(--bg);font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;opacity:.3;pointer-events:none;transition:all .25s;letter-spacing:.02em;}
+.btn-next.on{opacity:1;pointer-events:auto;}
+.btn-next:active{transform:scale(.98);background:var(--accent2);}
+
+.result{padding:0 1.25rem;animation:fadeUp .4s ease;}
+.r-hero{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--r);padding:1.4rem;margin-bottom:1rem;position:relative;overflow:hidden;}
+.r-hero::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:var(--accent);opacity:.08;border-radius:50%;}
+.r-greeting{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.r-name{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);}
+.r-badge{display:inline-flex;align-items:center;gap:6px;margin-top:.6rem;padding:5px 12px;background:rgba(200,240,74,.12);border:1px solid rgba(200,240,74,.25);border-radius:100px;font-size:12px;color:var(--accent);font-weight:500;}
+
+.r-section{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--r);overflow:hidden;margin-bottom:10px;}
+.r-sec-head{display:flex;align-items:center;gap:10px;padding:1rem 1.1rem;border-bottom:1px solid var(--surface2);}
+.r-sec-icon{width:32px;height:32px;border-radius:9px;background:rgba(200,240,74,.1);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--accent);}
+.r-sec-title{font-size:13px;font-weight:500;color:var(--text);letter-spacing:.03em;}
+.r-sec-sub{font-size:12px;color:var(--muted);margin-left:auto;}
+.r-row{display:flex;align-items:flex-start;gap:10px;padding:.75rem 1.1rem;border-bottom:1px solid var(--surface2);}
+.r-row:last-child{border-bottom:none;}
+.r-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px;}
+.r-row-text{font-size:13px;color:#CCC;line-height:1.55;}
+
+.macro-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:1rem 1.1rem;}
+.macro-card{background:var(--surface2);border-radius:12px;padding:.75rem;text-align:center;}
+.macro-val{font-size:17px;font-weight:500;color:var(--accent);font-family:'Playfair Display',serif;}
+.macro-lbl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;}
+
+.cal-strip{padding:.9rem 1.1rem;display:flex;align-items:center;gap:10px;}
+.cal-num{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);}
+.cal-unit{font-size:12px;color:var(--muted);}
+
+.btn-restart{width:100%;height:50px;border-radius:var(--r2);background:transparent;border:1px solid var(--surface3);color:var(--muted);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:.5rem;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-restart:active{background:var(--surface);}
+</style>
+
+<div class="app">
+<div id="fmain">
+  <div class="header">
+    <div class="header-tag">Personalized program</div>
+    <div class="header-title">Find your<br><span>diet & fitness</span><br>plan</div>
+    <div class="header-sub">5 questions · instant results · no account needed</div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    <div class="prog-label" id="plabel">Step 1 of 5</div>
+  </div>
+
+  <div class="step active" id="s0">
+    <div class="q-label">Getting started</div>
+    <div class="q-text">What's your name?</div>
+    <input class="name-input" id="ninput" type="text" placeholder="Your name..." oninput="chk()"/>
+    <div class="nav"><button class="btn-next" id="n0" onclick="nx(0)">Continue →</button></div>
+  </div>
+
+  <div class="step" id="s1">
+    <div class="q-label">Your goal</div>
+    <div class="q-text">What do you want to achieve?</div>
+    <div class="opts" id="o1">
+      <div class="opt" onclick="pk(1,this,'lose')"><div class="opt-icon"><i class="ti ti-trending-down" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Lose weight</div><div class="opt-desc">Burn fat & slim down</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(1,this,'muscle')"><div class="opt-icon"><i class="ti ti-barbell" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Build muscle</div><div class="opt-desc">Get stronger & bulk up</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(1,this,'maintain')"><div class="opt-icon"><i class="ti ti-heart" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Stay healthy</div><div class="opt-desc">Maintain weight & energy</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(1,this,'endurance')"><div class="opt-icon"><i class="ti ti-run" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Improve endurance</div><div class="opt-desc">More stamina & cardio fitness</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="bk(1)"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n1" onclick="nx(1)">Continue →</button></div>
+  </div>
+
+  <div class="step" id="s2">
+    <div class="q-label">Fitness level</div>
+    <div class="q-text">How active are you right now?</div>
+    <div class="opts" id="o2">
+      <div class="opt" onclick="pk(2,this,'beginner')"><div class="opt-icon"><i class="ti ti-sofa" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Beginner</div><div class="opt-desc">Little to no regular exercise</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(2,this,'light')"><div class="opt-icon"><i class="ti ti-walk" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Lightly active</div><div class="opt-desc">1–2 workouts per week</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(2,this,'moderate')"><div class="opt-icon"><i class="ti ti-bicycle" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Moderately active</div><div class="opt-desc">3–4 workouts per week</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(2,this,'active')"><div class="opt-icon"><i class="ti ti-flame" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Very active</div><div class="opt-desc">5+ days per week</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="bk(2)"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n2" onclick="nx(2)">Continue →</button></div>
+  </div>
+
+  <div class="step" id="s3">
+    <div class="q-label">Diet preferences</div>
+    <div class="q-text">Any dietary restrictions?</div>
+    <div class="opts" id="o3">
+      <div class="opt" onclick="pk(3,this,'none')"><div class="opt-icon"><i class="ti ti-check" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">No restrictions</div><div class="opt-desc">I eat everything</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(3,this,'halal')"><div class="opt-icon"><i class="ti ti-ban" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Halal</div><div class="opt-desc">No pork, halal meat only</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(3,this,'vegetarian')"><div class="opt-icon"><i class="ti ti-leaf" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Vegetarian</div><div class="opt-desc">No meat, eggs & dairy ok</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+      <div class="opt" onclick="pk(3,this,'vegan')"><div class="opt-icon"><i class="ti ti-plant" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Vegan</div><div class="opt-desc">No animal products at all</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="bk(3)"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n3" onclick="nx(3)">Continue →</button></div>
+  </div>
+
+  <div class="step" id="s4">
+    <div class="q-label">Commitment</div>
+    <div class="q-text">How many days per week can you train?</div>
+    <div class="row2" id="o4">
+      <div class="opt opt-sm" onclick="pk(4,this,'2')"><div class="opt-check"><i class="ti ti-check"></i></div><div class="opt-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div><div class="opt-label">2 days</div><div class="opt-desc" style="font-size:11px">Light</div></div>
+      <div class="opt opt-sm" onclick="pk(4,this,'3')"><div class="opt-check"><i class="ti ti-check"></i></div><div class="opt-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div><div class="opt-label">3 days</div><div class="opt-desc" style="font-size:11px">Balanced</div></div>
+      <div class="opt opt-sm" onclick="pk(4,this,'5')"><div class="opt-check"><i class="ti ti-check"></i></div><div class="opt-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div><div class="opt-label">5 days</div><div class="opt-desc" style="font-size:11px">Serious</div></div>
+      <div class="opt opt-sm" onclick="pk(4,this,'7')"><div class="opt-check"><i class="ti ti-check"></i></div><div class="opt-icon"><i class="ti ti-calendar-check" aria-hidden="true"></i></div><div class="opt-label">Every day</div><div class="opt-desc" style="font-size:11px">Dedicated</div></div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="bk(4)"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n4" onclick="nx(4)">See my program →</button></div>
+  </div>
+</div>
+
+<div id="fresult" style="display:none;" class="result"></div>
+</div>
+
+<script>
+const ans={name:'',goal:'',level:'',diet:'',days:''};
+
+const PROGRAMS={
+  lose:{
+    beginner:{name:'Gentle fat loss',cal:'1,400–1,600',macros:['40%','30%','30%'],diet:{none:['Brown rice + grilled chicken + steamed veggies','Oatmeal with banana for breakfast','Boiled egg salad for lunch','Grilled fish + stir-fried greens for dinner'],halal:['Grilled chicken rice with cucumber salad','Beef soup with minimal oil + veggies','Dates + yogurt for snack','Baked chicken with roasted carrot'],vegetarian:['Tofu scramble + whole wheat toast','Lentil soup + brown rice','Greek yogurt + fruits for snack','Stir-fried tempeh + veggies'],vegan:['Oatmeal with almond milk + berries','Brown rice + stir-fried tofu + greens','Chickpea salad with lemon dressing','Smoothie: banana + spinach + oat milk']},exercise:['Mon: 30 min brisk walk','Wed: 20 min beginner yoga','Fri: 30 min light cardio','Rest days: short walks'],tips:['Drink 8 glasses of water daily','Eat slowly — stop when 80% full','Avoid fried food & sugary drinks','Sleep 7–8 hrs for best fat loss']},
+    moderate:{name:'Steady fat loss',cal:'1,500–1,700',macros:['35%','35%','30%'],diet:{none:['High-protein eggs + whole wheat breakfast','Grilled protein + salad for lunch','Fish + roasted veggies for dinner','Snack: boiled egg or Greek yogurt'],halal:['Grilled chicken + quinoa + salad','Chicken wrap (whole wheat) + cucumber','Halal beef stir-fry + brown rice','Snack: dates + handful of nuts'],vegetarian:['Egg + avocado toast for breakfast','Paneer tikka + salad for lunch','Lentil dal + 1 cup brown rice','Snack: mixed seeds + fruit'],vegan:['Chia pudding + mango for breakfast','Black bean bowl + brown rice + avocado','Stir-fried tempeh + quinoa + greens','Snack: apple + almond butter']},exercise:['Mon: 40 min jog or HIIT','Tue: Upper body strength training','Thu: 40 min cycling or swim','Fri: Lower body + core','Sat: Active rest — yoga or walk'],tips:['Track meals for first 2 weeks','Protein keeps you full longer','Never skip meals — slows metabolism','Stretch 5 min after every workout']},
+    active:{name:'Aggressive fat loss',cal:'1,600–1,900',macros:['30%','40%','30%'],diet:{none:['Protein shake + oats for breakfast','Chicken breast + quinoa + greens','Lean steak + roasted veggies for dinner','Pre: banana · Post: protein shake'],halal:['Grilled chicken + tabbouleh','Halal protein shake + dates','Lamb kofta + grilled eggplant','Post-workout: boiled eggs + cucumber'],vegetarian:['Protein shake (whey) + oatmeal','Paneer + brown rice + spinach','Egg white omelet + whole grain toast','Snack: cottage cheese + seeds'],vegan:['Pea protein shake + almond milk','Tofu + edamame + brown rice bowl','Tempeh steak + roasted sweet potato','Snack: mixed nuts + dark chocolate']},exercise:['Mon: HIIT 45 min','Tue: Upper body strength','Wed: 5K run or cycling','Thu: Lower body strength','Fri: HIIT or circuit training','Sat: Active recovery + yoga'],tips:['Weigh yourself weekly — not daily','Adjust calories if plateau hits 2 weeks','Results show in 4–6 weeks','Creatine helps preserve muscle on deficit']}
+  },
+  muscle:{
+    beginner:{name:'Beginner bulk',cal:'2,000–2,400',macros:['45%','35%','20%'],diet:{none:['3 scrambled eggs + white rice + banana','Chicken breast + pasta + milk','Beef + potato + steamed broccoli','Snack: peanut butter + bread'],halal:['Chicken + rice + halal yogurt','Beef mince + pasta + tomato sauce','Halal protein + dates for energy','Snack: hummus + whole wheat pita'],vegetarian:['Paneer + rice + lentils','Whey protein shake + whole milk','Egg pasta + cheese + spinach','Snack: milk + oats'],vegan:['Pea protein shake + oat milk + banana','Tofu + brown rice + peanut sauce','Lentil + chickpea curry + brown rice','Snack: sunflower seeds + raisins']},exercise:['Mon: Push — chest, shoulder, tricep','Wed: Pull — back, bicep','Fri: Legs + core','Rest days: light walk only'],tips:['Eat in a caloric surplus','Get 1.6–2g protein per kg bodyweight','Sleep 8 hrs — muscles grow at night','Add weight to lifts each week']},
+    moderate:{name:'Classic bulk',cal:'2,400–2,800',macros:['45%','35%','20%'],diet:{none:['Oats + protein shake + eggs','Chicken + rice + veggies for lunch','Red meat + potatoes for dinner','Snack: cottage cheese or nuts'],halal:['Grilled chicken/beef + couscous','Lamb stew + bread + salad','Halal protein shake post-workout','Snack: dates + peanut butter'],vegetarian:['High-protein smoothie: whey + milk + banana','Paneer + dal + 2 cups rice','Egg fried rice + salad','Snack: Greek yogurt + granola'],vegan:['Tofu scramble + whole grain bread','Tempeh + quinoa + roasted veg','Black bean + brown rice + guac','Snack: vegan protein bar + fruit']},exercise:['Mon: Chest + triceps','Tue: Back + biceps','Thu: Legs + glutes','Fri: Shoulders + core','Sat: Full body compound lifts'],tips:['Focus: squat, deadlift, bench press','Rest 60–90 sec between sets','Eat within 30 min post-workout','Track strength progress monthly']},
+    active:{name:'Advanced hypertrophy',cal:'2,800–3,200',macros:['40%','40%','20%'],diet:{none:['Protein shake + oats + eggs (morning)','Chicken + rice + broccoli (pre-workout)','Steak + sweet potato + spinach (dinner)','Post-workout: shake + banana'],halal:['Beef + quinoa + salad (lunch)','Grilled lamb + rice + veggies (dinner)','Protein-rich halal snacks all day','Date + almond energy balls'],vegetarian:['Egg white omelet + protein shake','Paneer curry + 2 cups rice','Lentil soup + whole wheat roti x3','Snack: whey + milk + oat mixture'],vegan:['Tofu stir-fry + quinoa + edamame','Tempeh + sweet potato + tahini','Chickpea pasta + vegan pesto','Snack: vegan protein shake + banana']},exercise:['Mon: Chest + triceps (heavy)','Tue: Back + biceps (heavy)','Wed: Legs (heavy)','Thu: Shoulders + arms','Fri: Full body power','Sat: Weak point training'],tips:['Progressive overload is the key','Keep a training log every session','Deload every 4–6 weeks','Creatine monohydrate is safe & effective']}
+  },
+  maintain:{
+    beginner:{name:'Balanced lifestyle',cal:'1,800–2,200',macros:['45%','25%','30%'],diet:{none:['Balanced plate: rice + protein + veg','Fruits as daily snacks','Light dinner: soup or salad + protein','Limit processed food to 1x/week'],halal:['Rice + chicken + veggies each meal','Dates + milk as a snack','Avoid daily fried foods','Eat 3 regular meals a day'],vegetarian:['Balanced dal + rice + salad meals','Fresh fruit smoothies for snack','Stir-fried paneer + roti','Minimal processed vegetarian food'],vegan:['Grain bowl: rice + legumes + veg','Whole fruit instead of juice','Tofu + noodle stir-fry for dinner','Nuts + seeds as daily snack']},exercise:['Mon: 30 min walk or light jog','Wed: Body weight exercises 20 min','Fri: Stretching or yoga 20 min','Weekend: swim, hike or dance'],tips:['Consistency beats intensity','Eat mostly whole foods, enjoy treats in moderation','Stay hydrated — minimum 2L daily','Find an activity you genuinely enjoy']},
+    moderate:{name:'Active maintenance',cal:'2,000–2,400',macros:['40%','30%','30%'],diet:{none:['Varied proteins across the week','Plenty of colorful vegetables daily','Whole grains over refined carbs','Allow 1–2 flexible meals per week'],halal:['Rotate: chicken, beef, fish','Veggies at every meal','Healthy snacks: dates, nuts, yogurt','Reduce added sugar'],vegetarian:['Rotate: egg, paneer, legumes','High fiber veggies at every meal','Dairy + plant combos for full amino acids','Flexible eating on weekends'],vegan:['Varied plant proteins each day','B12 supplement recommended','Nuts, seeds, legumes as protein base','Eat the rainbow — diverse veg colors']},exercise:['Mon: Cardio 30–40 min','Tue: Light strength training','Thu: Cardio or active sport','Sat: Long walk or outdoor activity'],tips:['Mix cardio + strength for best health','Dont skip meals — energy consistency matters','Get annual health checkup','Manage stress — it affects weight']},
+    active:{name:'Peak maintenance',cal:'2,400–2,800',macros:['40%','30%','30%'],diet:{none:['High-quality whole foods every meal','Pre and post-workout nutrition timed','Seasonal and varied food choices','Minimal ultra-processed food'],halal:['High-quality protein sources','Complex carbs at every meal','Omega-3 from fish','Optimal hydration during exercise'],vegetarian:['Complete proteins at each meal','Iron-rich foods: spinach, lentils, seeds','Calcium from dairy + fortified foods','Omega-3 from walnuts and flaxseed'],vegan:['Plan B12, D3, iron, zinc intake','Full amino acid combos: rice + beans','Omega-3 from algae oil supplement','High-calorie dense foods: nut butters, avocado']},exercise:['Mon: Strength + conditioning','Tue: Sport or cardio','Wed: Mobility + flexibility','Thu: Strength','Fri: Cardio or HIIT','Sat: Active recreation'],tips:['Periodize training to avoid plateau','Monitor performance metrics monthly','Prioritize sleep as much as training','Listen to your body — rest when needed']}
+  },
+  endurance:{
+    beginner:{name:'Cardio starter',cal:'1,800–2,100',macros:['55%','20%','25%'],diet:{none:['Banana + oats for breakfast','Pasta or rice-based lunch','Light protein dinner + veggies','Snack: fruit or crackers before training'],halal:['Bread + honey before running','Rice + chicken + vegetable soup','Banana + water during exercise','Dates for fast energy'],vegetarian:['Oatmeal + milk + fruit pre-run','Pasta + egg + spinach','Vegetable rice bowl post-run','Fruit juice + crackers as snack'],vegan:['Banana + peanut butter toast','Brown rice + chickpea stew','Energy balls: oats + dates + cocoa','Coconut water for electrolytes']},exercise:['Mon: 20 min easy jog','Wed: 25 min brisk walk + light jog','Fri: 20 min steady bike or swim','Sun: 30 min easy long walk'],tips:['Build time gradually — add 10% per week','Breathe through nose when possible','Warm up 5 min before every session','Hydrate before, during, and after']},
+    moderate:{name:'Endurance builder',cal:'2,000–2,400',macros:['55%','25%','20%'],diet:{none:['Carb-rich breakfast before long sessions','Mid-workout: banana or energy gel','Post-workout: protein + carb combo','Electrolytes after sweaty sessions'],halal:['Rice + dates before training','Halal energy drink on long runs','Chicken + brown rice after training','Soup + bread for recovery'],vegetarian:['Pasta + cheese + egg pre-run','Sports drink or coconut water mid-run','Paneer + rice post-run','Milk + banana smoothie'],vegan:['Oat + almond milk + chia pre-run','Dates + water mid-session','Tofu + quinoa + veg post-run','Electrolyte water after long sessions']},exercise:['Mon: 45 min moderate run','Tue: Cross-train — swim or bike','Thu: Interval run (fast-slow-fast)','Sat: Long slow run 60 min'],tips:['80/20 rule: 80% easy, 20% hard','Rest is part of the training plan','Foam roll or stretch every session','Build long run by 5 min each week']},
+    active:{name:'Endurance athlete',cal:'2,400–3,000',macros:['55%','25%','20%'],diet:{none:['Carb load before hard sessions','Intra-workout: gels or sports drink','Post-workout: 3:1 carb-to-protein','Eat within 30 min of finishing'],halal:['Pasta + bread + beef before race','Coconut water + dates during long runs','Rice + chicken/fish + dates after','Iron supplement if needed'],vegetarian:['High-carb pre-race: pasta + cheese','Mid-run: banana + sports drink','Recovery: whey shake + fruit smoothie','Spinach + eggs for iron + protein'],vegan:['Beet juice shot pre-race','Dates + almond butter mid-run','Tofu + quinoa + sweet potato post-run','Electrolyte tabs in water during training']},exercise:['Mon: Tempo run 60 min','Tue: Strength + core 45 min','Wed: Easy recovery run 30 min','Thu: Interval training','Fri: Rest / mobility','Sat: Long run 90–120 min'],tips:['Periodize: build 3 weeks, rest 1 week','Track heart rate zones','Nutrition timing is as important as the meal','Get a gait analysis if serious']}
+  }
+};
+
+function getLevel(l){return l==='active'?'active':l==='moderate'?'moderate':'beginner';}
+
+function updateProg(c){
+  document.getElementById('pfill').style.width=(c/5*100)+'%';
+  document.getElementById('plabel').textContent='Step '+(c+1)+' of 5';
+}
+
+function chk(){
+  const v=document.getElementById('ninput').value.trim();
+  document.getElementById('n0').classList[v?'add':'remove']('on');
+}
+
+function pk(step,el,val){
+  document.querySelectorAll('#o'+step+' .opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  if(step===1)ans.goal=val;
+  else if(step===2)ans.level=val;
+  else if(step===3)ans.diet=val;
+  else if(step===4)ans.days=val;
+  const b=document.getElementById('n'+step);
+  if(b)b.classList.add('on');
+}
+
+function nx(c){
+  if(c===0)ans.name=document.getElementById('ninput').value.trim();
+  document.getElementById('s'+c).classList.remove('active');
+  const n=c+1;
+  if(document.getElementById('s'+n)){
+    document.getElementById('s'+n).classList.add('active');
+    updateProg(n);
+  } else showResult();
+}
+
+function bk(c){
+  document.getElementById('s'+c).classList.remove('active');
+  document.getElementById('s'+(c-1)).classList.add('active');
+  updateProg(c-1);
+}
+
+function showResult(){
+  document.getElementById('fmain').style.display='none';
+  const rd=document.getElementById('fresult');
+  rd.style.display='block';
+
+  const goal=ans.goal||'lose';
+  const lvl=getLevel(ans.level);
+  const prog=PROGRAMS[goal][lvl];
+  const meals=prog.diet[ans.diet]||prog.diet['none'];
+  const days=parseInt(ans.days)||3;
+  const ex=prog.exercise.slice(0,Math.min(days,prog.exercise.length));
+  const goalLabel={lose:'Fat loss',muscle:'Muscle gain',maintain:'Maintenance',endurance:'Endurance'}[goal];
+  const [c,p,f]=prog.macros;
+
+  rd.innerHTML=`
+<div class="r-hero">
+  <div class="r-greeting">Your personalized program</div>
+  <div class="r-name">${ans.name}</div>
+  <div class="r-badge"><i class="ti ti-star" aria-hidden="true"></i> ${prog.name} · ${goalLabel}</div>
+</div>
+
+<div class="r-section">
+  <div class="r-sec-head">
+    <div class="r-sec-icon"><i class="ti ti-flame" aria-hidden="true"></i></div>
+    <div class="r-sec-title">Daily calories</div>
+    <div class="r-sec-sub">target</div>
+  </div>
+  <div class="cal-strip">
+    <div><div class="cal-num">${prog.cal}</div><div class="cal-unit">kcal per day</div></div>
+  </div>
+  <div class="macro-wrap">
+    <div class="macro-card"><div class="macro-val">${c}</div><div class="macro-lbl">Carbs</div></div>
+    <div class="macro-card"><div class="macro-val">${p}</div><div class="macro-lbl">Protein</div></div>
+    <div class="macro-card"><div class="macro-val">${f}</div><div class="macro-lbl">Fat</div></div>
+  </div>
+</div>
+
+<div class="r-section">
+  <div class="r-sec-head">
+    <div class="r-sec-icon"><i class="ti ti-salad" aria-hidden="true"></i></div>
+    <div class="r-sec-title">Meal ideas</div>
+    <div class="r-sec-sub">${ans.diet==='none'?'no restriction':ans.diet}</div>
+  </div>
+  ${meals.map(m=>`<div class="r-row"><div class="r-dot"></div><div class="r-row-text">${m}</div></div>`).join('')}
+</div>
+
+<div class="r-section">
+  <div class="r-sec-head">
+    <div class="r-sec-icon"><i class="ti ti-barbell" aria-hidden="true"></i></div>
+    <div class="r-sec-title">Weekly workouts</div>
+    <div class="r-sec-sub">${days} days/week</div>
+  </div>
+  ${ex.map(e=>`<div class="r-row"><div class="r-dot"></div><div class="r-row-text">${e}</div></div>`).join('')}
+</div>
+
+<div class="r-section">
+  <div class="r-sec-head">
+    <div class="r-sec-icon"><i class="ti ti-bulb" aria-hidden="true"></i></div>
+    <div class="r-sec-title">Key tips</div>
+  </div>
+  ${prog.tips.map(t=>`<div class="r-row"><div class="r-dot"></div><div class="r-row-text">${t}</div></div>`).join('')}
+</div>
+
+<button class="btn-restart" onclick="location.reload()"><i class="ti ti-refresh" aria-hidden="true"></i> Start over</button>`;
+}
+</script>
