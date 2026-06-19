@@ -88,6 +88,15 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 
 .btn-restart{width:100%;height:50px;border-radius:var(--r2);background:transparent;border:1px solid var(--surface3);color:var(--muted);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:.5rem;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
 .btn-restart:active{background:var(--surface);}
+
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem;display:block;}
+.stat-input{font-size:16px;padding:.85rem 1rem;}
+select.stat-input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.row2 > div{display:flex;flex-direction:column;}
+.bmi-preview{background:var(--surface);border:1px solid var(--surface3);border-radius:var(--r2);padding:.9rem 1.1rem;margin-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:fadeUp .25s ease;}
+.bmi-preview-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.bmi-preview-val{font-family:'Playfair Display',serif;font-size:20px;color:var(--accent);margin-top:2px;}
+.bmi-preview-tag{font-size:11px;padding:4px 10px;border-radius:100px;background:rgba(200,240,74,.12);color:var(--accent);font-weight:500;white-space:nowrap;}
 </style>
 
 <div class="app">
@@ -95,7 +104,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
   <div class="header">
     <div class="header-tag">Personalized program</div>
     <div class="header-title">Find your<br><span>diet & fitness</span><br>plan</div>
-    <div class="header-sub">5 questions · instant results · no account needed</div>
+    <div class="header-sub">6 questions · instant results · no account needed</div>
   </div>
 
   <div class="prog-wrap">
@@ -107,7 +116,38 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
     <div class="q-label">Getting started</div>
     <div class="q-text">What's your name?</div>
     <input class="name-input" id="ninput" type="text" placeholder="Your name..." oninput="chk()"/>
-    <div class="nav"><button class="btn-next" id="n0" onclick="nx(0)">Continue →</button></div>
+    <div class="nav"><button class="btn-next" id="n0" onclick="goToStats()">Continue →</button></div>
+  </div>
+
+  <div class="step" id="s05">
+    <div class="q-label">Body stats</div>
+    <div class="q-text">A few numbers to personalize<br>your calorie target.</div>
+    <div class="row2" style="margin-bottom:10px">
+      <div>
+        <label class="stat-label">Age</label>
+        <input class="name-input stat-input" id="age-input" type="number" inputmode="numeric" placeholder="e.g. 28" oninput="chkStats()"/>
+      </div>
+      <div>
+        <label class="stat-label">Sex</label>
+        <select class="name-input stat-input" id="sex-input" onchange="chkStats()">
+          <option value="">Select...</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label class="stat-label">Weight (kg)</label>
+        <input class="name-input stat-input" id="weight-input" type="number" inputmode="decimal" placeholder="e.g. 65" oninput="chkStats()"/>
+      </div>
+      <div>
+        <label class="stat-label">Height (cm)</label>
+        <input class="name-input stat-input" id="height-input" type="number" inputmode="decimal" placeholder="e.g. 170" oninput="chkStats()"/>
+      </div>
+    </div>
+    <div id="bmi-preview" class="bmi-preview" style="display:none"></div>
+    <div class="nav"><button class="btn-back" onclick="bk05()"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n05" onclick="nx05()">Continue →</button></div>
   </div>
 
   <div class="step" id="s1">
@@ -119,7 +159,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
       <div class="opt" onclick="pk(1,this,'maintain')"><div class="opt-icon"><i class="ti ti-heart" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Stay healthy</div><div class="opt-desc">Maintain weight & energy</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
       <div class="opt" onclick="pk(1,this,'endurance')"><div class="opt-icon"><i class="ti ti-run" aria-hidden="true"></i></div><div class="opt-text"><div class="opt-label">Improve endurance</div><div class="opt-desc">More stamina & cardio fitness</div></div><div class="opt-check"><i class="ti ti-check"></i></div></div>
     </div>
-    <div class="nav"><button class="btn-back" onclick="bk(1)"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n1" onclick="nx(1)">Continue →</button></div>
+    <div class="nav"><button class="btn-back" onclick="bk1FromGoal()"><i class="ti ti-arrow-left"></i></button><button class="btn-next" id="n1" onclick="nx(1)">Continue →</button></div>
   </div>
 
   <div class="step" id="s2">
@@ -163,7 +203,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 </div>
 
 <script>
-const ans={name:'',goal:'',level:'',diet:'',days:''};
+const ans={name:'',age:'',sex:'',weight:'',height:'',goal:'',level:'',diet:'',days:''};
 
 const PROGRAMS={
   lose:{
@@ -191,13 +231,76 @@ const PROGRAMS={
 function getLevel(l){return l==='active'?'active':l==='moderate'?'moderate':'beginner';}
 
 function updateProg(c){
-  document.getElementById('pfill').style.width=(c/5*100)+'%';
-  document.getElementById('plabel').textContent='Step '+(c+1)+' of 5';
+  document.getElementById('pfill').style.width=(c/6*100)+'%';
+  document.getElementById('plabel').textContent='Step '+(c+1)+' of 6';
 }
 
 function chk(){
   const v=document.getElementById('ninput').value.trim();
   document.getElementById('n0').classList[v?'add':'remove']('on');
+}
+
+function goToStats(){
+  ans.name=document.getElementById('ninput').value.trim();
+  document.getElementById('s0').classList.remove('active');
+  document.getElementById('s05').classList.add('active');
+  updateProg(1);
+}
+
+function bk1FromGoal(){
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s05').classList.add('active');
+  updateProg(1);
+}
+
+function bk05(){
+  document.getElementById('s05').classList.remove('active');
+  document.getElementById('s0').classList.add('active');
+  updateProg(0);
+}
+
+function calcBMI(){
+  const age=parseFloat(document.getElementById('age-input').value);
+  const sex=document.getElementById('sex-input').value;
+  const weight=parseFloat(document.getElementById('weight-input').value);
+  const height=parseFloat(document.getElementById('height-input').value);
+  if(!age||!sex||!weight||!height)return null;
+  const heightM=height/100;
+  const bmi=weight/(heightM*heightM);
+  // Mifflin-St Jeor BMR
+  const bmr=sex==='male'
+    ? (10*weight)+(6.25*height)-(5*age)+5
+    : (10*weight)+(6.25*height)-(5*age)-161;
+  return {age,sex,weight,height,bmi,bmr};
+}
+
+function bmiTag(bmi){
+  if(bmi<18.5)return{label:'Underweight',cls:''};
+  if(bmi<25)return{label:'Healthy range',cls:''};
+  if(bmi<30)return{label:'Overweight',cls:''};
+  return{label:'Above range',cls:''};
+}
+
+function chkStats(){
+  const r=calcBMI();
+  const btn=document.getElementById('n05');
+  const prev=document.getElementById('bmi-preview');
+  if(r){
+    btn.classList.add('on');
+    const tag=bmiTag(r.bmi);
+    prev.style.display='flex';
+    prev.innerHTML=`<div><div class="bmi-preview-label">Your BMI</div><div class="bmi-preview-val">${r.bmi.toFixed(1)}</div></div><div class="bmi-preview-tag">${tag.label}</div>`;
+    ans.age=r.age;ans.sex=r.sex;ans.weight=r.weight;ans.height=r.height;ans.bmi=r.bmi;ans.bmr=r.bmr;
+  } else {
+    btn.classList.remove('on');
+    prev.style.display='none';
+  }
+}
+
+function nx05(){
+  document.getElementById('s05').classList.remove('active');
+  document.getElementById('s1').classList.add('active');
+  updateProg(2);
 }
 
 function pk(step,el,val){
@@ -212,19 +315,26 @@ function pk(step,el,val){
 }
 
 function nx(c){
-  if(c===0)ans.name=document.getElementById('ninput').value.trim();
   document.getElementById('s'+c).classList.remove('active');
   const n=c+1;
   if(document.getElementById('s'+n)){
     document.getElementById('s'+n).classList.add('active');
-    updateProg(n);
+    updateProg(n+1);
   } else showResult();
 }
 
 function bk(c){
   document.getElementById('s'+c).classList.remove('active');
   document.getElementById('s'+(c-1)).classList.add('active');
-  updateProg(c-1);
+  updateProg(c);
+}
+
+function activityMultiplier(level){
+  return {beginner:1.3, light:1.45, moderate:1.6, active:1.8}[level] || 1.4;
+}
+
+function goalAdjust(goal){
+  return {lose:-450, muscle:300, maintain:0, endurance:150}[goal] ?? 0;
 }
 
 function showResult(){
@@ -241,12 +351,36 @@ function showResult(){
   const goalLabel={lose:'Fat loss',muscle:'Muscle gain',maintain:'Maintenance',endurance:'Endurance'}[goal];
   const [c,p,f]=prog.macros;
 
+  let calBlock=`<div class="cal-num">${prog.cal}</div><div class="cal-unit">kcal per day</div>`;
+  let bmiCard='';
+  if(ans.bmr){
+    const tdee=ans.bmr*activityMultiplier(ans.level);
+    const target=Math.round(tdee+goalAdjust(goal));
+    const tag=bmiTag(ans.bmi);
+    calBlock=`<div class="cal-num">${target.toLocaleString()}</div><div class="cal-unit">kcal/day · personalized</div>`;
+    bmiCard=`
+<div class="r-section">
+  <div class="r-sec-head">
+    <div class="r-sec-icon"><i class="ti ti-ruler-2" aria-hidden="true"></i></div>
+    <div class="r-sec-title">Body stats</div>
+    <div class="r-sec-sub">${tag.label}</div>
+  </div>
+  <div class="macro-wrap">
+    <div class="macro-card"><div class="macro-val">${ans.bmi.toFixed(1)}</div><div class="macro-lbl">BMI</div></div>
+    <div class="macro-card"><div class="macro-val">${Math.round(ans.bmr)}</div><div class="macro-lbl">BMR kcal</div></div>
+    <div class="macro-card"><div class="macro-val">${Math.round(tdee)}</div><div class="macro-lbl">TDEE kcal</div></div>
+  </div>
+</div>`;
+  }
+
   rd.innerHTML=`
 <div class="r-hero">
   <div class="r-greeting">Your personalized program</div>
   <div class="r-name">${ans.name}</div>
   <div class="r-badge"><i class="ti ti-star" aria-hidden="true"></i> ${prog.name} · ${goalLabel}</div>
 </div>
+
+${bmiCard}
 
 <div class="r-section">
   <div class="r-sec-head">
@@ -255,7 +389,7 @@ function showResult(){
     <div class="r-sec-sub">target</div>
   </div>
   <div class="cal-strip">
-    <div><div class="cal-num">${prog.cal}</div><div class="cal-unit">kcal per day</div></div>
+    <div>${calBlock}</div>
   </div>
   <div class="macro-wrap">
     <div class="macro-card"><div class="macro-val">${c}</div><div class="macro-lbl">Carbs</div></div>
